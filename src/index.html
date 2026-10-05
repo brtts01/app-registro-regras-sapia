@@ -768,6 +768,7 @@
 
       <div class="actions">
         <button class="btn-reset" onclick="resetForm()">Limpar</button>
+        <button class="btn-reset" style="color:#b3261e;border-color:#e3b8b4" onclick="inativarRegraExistente()" title="Registra e ja inativa uma regra que nao esta no historico, como uma regra antiga">Inativar Regra Existente</button>
         <button class="btn-generate" onclick="gerarESalvar()">Gerar e Salvar</button>
       </div>
     </div>
@@ -1144,6 +1145,100 @@
     toast('Registro salvo e documento gerado');
   }
 
+  // ── INATIVAR REGRA EXISTENTE (regra antiga, nunca registrada aqui) ──
+  async function inativarRegraExistente() {
+    if (!pastaAtual) {
+      toast('Configure a pasta de rede primeiro', true);
+      document.getElementById('banner-sem-pasta').style.display = 'block';
+      return;
+    }
+
+    document.querySelectorAll('.campo-invalido').forEach(el => el.classList.remove('campo-invalido'));
+
+    const tipo = document.querySelector('input[name="tipo"]:checked');
+    const flag = document.querySelector('input[name="flag-revisao"]:checked');
+    const camposTexto = ['cod-regra','numero-erro','chamado','solicitante','regra','objetivo','itens','prestadores'];
+    const nomesCampos = {
+      'cod-regra': 'Cod Regra', 'numero-erro': 'Numero do Erro', chamado: 'N do Chamado',
+      solicitante: 'Solicitante', regra: 'Regra', objetivo: 'Objetivo',
+      itens: 'Itens ou Grupo de Itens', prestadores: 'Prestadores Envolvidos'
+    };
+    let erros = [];
+
+    camposTexto.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el || !el.value.trim()) {
+        erros.push(nomesCampos[id]);
+        if (el) el.classList.add('campo-invalido');
+      }
+    });
+
+    if (!tipo) {
+      erros.push('Tipo (Nova Regra ou Ajuste de Regra)');
+      const tg = document.querySelector('.toggle-group');
+      if (tg) tg.classList.add('campo-invalido');
+    }
+    if (!document.getElementById('modulo').value) {
+      erros.push('Modulo (Pacote)');
+      document.getElementById('modulo').classList.add('campo-invalido');
+    }
+    if (getAbrangencia().length === 0) {
+      erros.push('Abrangencia');
+      document.getElementById('abrangencia-group').classList.add('campo-invalido');
+    }
+
+    if (erros.length > 0) {
+      toast('Preencha: ' + erros.join(', '), true);
+      return;
+    }
+
+    const confirmar = confirm('Esta regra sera registrada ja como Inativada, e nao sera possivel adicionar contadores a ela depois. Confirma?');
+    if (!confirmar) return;
+
+    const agora = new Date();
+
+    const inativacao = {
+      id: (Date.now() + 1).toString(),
+      data: agora.toLocaleDateString('pt-BR'),
+      hora: agora.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}),
+      geradoPor: usuarioAtual,
+      regra: up('regra'),
+      modulo: val('modulo'),
+      tipo: 'Inativacao',
+      titulo: 'INATIVAÇÃO DA REGRA',
+      objetivo: up('objetivo'),
+    };
+
+    const registro = {
+      id: Date.now().toString(),
+      data: agora.toLocaleDateString('pt-BR'),
+      hora: agora.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}),
+      geradoPor: usuarioAtual,
+      titulo: up('cod-regra') + ' - ' + val('numero-erro'),
+      chamado: up('chamado'),
+      tipo: tipo ? tipo.value : '—',
+      solicitante: up('solicitante'),
+      regra: up('regra'),
+      modulo: val('modulo'),
+      objetivo: up('objetivo'),
+      itens: up('itens'),
+      revisao: flag ? flag.value : null,
+      prestadores: up('prestadores'),
+      abrangencia: getAbrangencia().join(', '),
+      versoes: [inativacao],
+    };
+
+    const res = await window.api.salvarRegistro(registro);
+    if (!res.ok) {
+      toast('Erro ao salvar: ' + res.erro, true);
+      return;
+    }
+
+    _pdfOrigemNovoRegistro = true;
+    mostrarDoc(registro);
+    toast('Regra registrada e inativada com sucesso');
+  }
+
   // ── MONTAR HTML DO DOCUMENTO ──
   function docHTMLStr(r) { return docHTML(r); }
   function docHTML(r) {
@@ -1209,7 +1304,7 @@
     // monta todas as paginas: principal + extensoes Nova Regra
     let html = docHTML(registro);
     (registro.versoes || [])
-      .filter(v => v.tipo === 'Contador')
+      .filter(v => v.tipo === 'Contador' || v.tipo === 'Inativacao')
       .forEach((v, idx) => {
         const docExt = {
           ...registro,
@@ -1237,7 +1332,7 @@
     if (registroAtual && (registroAtual.versoes || []).length > 0) {
       // so Nova Regra gera paginas extras no PDF
       registroAtual.versoes
-        .filter(v => v.tipo === 'Contador')
+        .filter(v => v.tipo === 'Contador' || v.tipo === 'Inativacao')
         .forEach((v, idx) => {
           const docExt = {
             ...registroAtual,
