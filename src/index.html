@@ -916,6 +916,8 @@
             <label for="v-tipo-contador">Contador</label>
             <input type="radio" name="v-tipo" id="v-tipo-inativacao" value="Inativacao" onchange="onVTipoChange()">
             <label for="v-tipo-inativacao">Inativacao</label>
+            <input type="radio" name="v-tipo" id="v-tipo-reativacao" value="Reativacao" onchange="onVTipoChange()">
+            <label for="v-tipo-reativacao">Reativacao</label>
           </div>
         </div>
 
@@ -1513,7 +1515,7 @@
             </div>
           </div>
           <div class="hist-card-actions">
-            ${(!(r.versoes || []).some(v => v.tipo === 'Inativacao')) ? `<button class="btn-add-versao" onclick="abrirModalVersao('${r.id}')" title="Adicionar contador">+</button>` : ''}
+            <button class="btn-add-versao" onclick="abrirModalVersao('${r.id}')" title="Adicionar contador">+</button>
             <button class="btn-ver" onclick="verRegistro('${r.id}')">Ver</button>
             ${podeExcluir(r)
               ? `<button class="btn-del" onclick="deletarRegistro('${r.id}')">Excluir</button>`
@@ -1528,23 +1530,25 @@
   // ── MODAL EXTENSAO ──
   let _modalRegistroId = null;
 
+  function regraInativada(r) {
+    const eventos = (r && r.versoes || []).filter(v => v.tipo === 'Inativacao' || v.tipo === 'Reativacao');
+    return eventos.length > 0 && eventos[eventos.length - 1].tipo === 'Inativacao';
+  }
+
   function onVTipoChange() {
-    const nova = document.getElementById('v-tipo-contador').checked;
     const tituloInput = document.getElementById('v-titulo');
-    if (nova) {
-      if (tituloInput.value === 'INATIVAÇÃO DA REGRA') tituloInput.value = '';
-    } else {
+    if (document.getElementById('v-tipo-inativacao').checked) {
       tituloInput.value = 'INATIVAÇÃO DA REGRA';
+    } else if (document.getElementById('v-tipo-reativacao').checked) {
+      tituloInput.value = 'REATIVAÇÃO DA REGRA';
+    } else if (tituloInput.value === 'INATIVAÇÃO DA REGRA' || tituloInput.value === 'REATIVAÇÃO DA REGRA') {
+      tituloInput.value = '';
     }
   }
 
   function abrirModalVersao(registroId) {
     const r = _historicoCache.find(x => x.id === registroId);
-    const jaInativado = r && (r.versoes || []).some(v => v.tipo === 'Inativacao');
-    if (jaInativado) {
-      toast('Esta regra ja possui uma Inativacao e nao pode receber novos contadores', true);
-      return;
-    }
+    const inativada = regraInativada(r);
     _modalRegistroId = registroId;
     // header
     document.getElementById('modal-ref-titulo').textContent =
@@ -1557,6 +1561,13 @@
     document.getElementById('v-objetivo').value = '';
     document.getElementById('v-titulo').value = '';
     document.querySelectorAll('input[name="v-tipo"]').forEach(rb => rb.checked = false);
+    document.getElementById('v-tipo-contador').disabled = inativada;
+    document.getElementById('v-tipo-inativacao').disabled = inativada;
+    document.getElementById('v-tipo-reativacao').disabled = !inativada;
+    if (inativada) {
+      document.getElementById('v-tipo-reativacao').checked = true;
+      onVTipoChange();
+    }
     document.querySelectorAll('#modal-versao .campo-invalido').forEach(el => el.classList.remove('campo-invalido'));
     document.getElementById('modal-versao').classList.add('active');
   }
