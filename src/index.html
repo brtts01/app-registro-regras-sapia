@@ -886,7 +886,7 @@
   <div class="modal-box">
     <div class="modal-header">
       <div>
-        <h3>NOVO CONTADOR DE REGRA</h3>
+        <h3>NOVO REGISTRO DE REGRA</h3>
         <div class="modal-header-ref" id="modal-ref-titulo"></div>
       </div>
     </div>
@@ -910,7 +910,7 @@
 
         <!-- Tipo: Contador ou Inativacao -->
         <div class="field">
-          <label>Tipo do Contador</label>
+          <label>Tipo do Registro</label>
           <div class="toggle-group" id="v-tipo-group">
             <input type="radio" name="v-tipo" id="v-tipo-contador" value="Contador" onchange="onVTipoChange()">
             <label for="v-tipo-contador">Contador</label>
@@ -921,10 +921,10 @@
           </div>
         </div>
 
-        <!-- Nome Contador: livre, exceto quando Inativacao (preenchido automaticamente) -->
+        <!-- Nome Registro: livre, exceto quando Inativacao (preenchido automaticamente) -->
         <div class="field">
-          <label>Nome Contador</label>
-          <input type="text" id="v-titulo" placeholder="Descreva um nome para este contador...">
+          <label>Nome Registro</label>
+          <input type="text" id="v-titulo" placeholder="Descreva um nome para este registro...">
         </div>
 
         <!-- Objetivo -->
@@ -938,7 +938,7 @@
     </div>
     <div class="modal-actions">
       <button class="btn-modal-cancel" onclick="fecharModalVersao()">Cancelar</button>
-      <button class="btn-modal-save" onclick="salvarExtensao()">Salvar Contador</button>
+      <button class="btn-modal-save" onclick="salvarExtensao()">Salvar Registro</button>
     </div>
   </div>
 </div>
@@ -1587,7 +1587,7 @@
     let erros = [];
 
     if (!tipoV) {
-      erros.push('Tipo do Contador');
+      erros.push('Tipo do Registro');
       document.getElementById('v-tipo-group').classList.add('campo-invalido');
     }
     if (!objetivo) {
