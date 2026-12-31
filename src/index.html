@@ -1246,7 +1246,7 @@
   function docHTML(r) {
     const isAjuste = r.tipo === 'Ajuste de Regra';
     const extLabel = r._extensaoIdx
-      ? ` &mdash; ${r.tipo === 'Inativacao' ? 'INATIVACAO' : 'CONTADOR'}${r.versaoNum ? ' &mdash; V' + r.versaoNum : ''}`
+      ? ` &mdash; ${r.tipo.toUpperCase()}${r.versaoNum ? ' &mdash; V' + r.versaoNum : ''}`
       : '';
     const flagPill = r.revisao
       ? `<span class="flag-pill ${r.revisao.toLowerCase()}">${r.revisao}</span>`
@@ -1306,7 +1306,7 @@
     // monta todas as paginas: principal + extensoes Nova Regra
     let html = docHTML(registro);
     (registro.versoes || [])
-      .filter(v => v.tipo === 'Contador' || v.tipo === 'Inativacao')
+      .filter(v => v.tipo === 'Contador' || v.tipo === 'Inativacao' || v.tipo === 'Reativacao')
       .forEach((v, idx) => {
         const docExt = {
           ...registro,
@@ -1334,7 +1334,7 @@
     if (registroAtual && (registroAtual.versoes || []).length > 0) {
       // so Nova Regra gera paginas extras no PDF
       registroAtual.versoes
-        .filter(v => v.tipo === 'Contador' || v.tipo === 'Inativacao')
+        .filter(v => v.tipo === 'Contador' || v.tipo === 'Inativacao' || v.tipo === 'Reativacao')
         .forEach((v, idx) => {
           const docExt = {
             ...registroAtual,
@@ -1488,7 +1488,7 @@
           ${(r.versoes || []).map((v, vi) => `
             <div class="hist-versao-item">
               <div class="hist-versao-info">
-                <strong>${v.tipo === 'Inativacao' ? 'Inativacao' : 'Contador'}</strong>
+                <strong>${v.tipo}</strong>
                 ${v.titulo ? ' &mdash; ' + v.titulo : ''}
                 ${v.versaoNum ? ' &mdash; V' + v.versaoNum : ''}
                 &mdash; ${v.data} as ${v.hora}
@@ -1768,10 +1768,10 @@
     el.innerHTML = filtrados.map(r => {
       const isExt = r._tipo === 'extensao';
       const titulo = isExt
-        ? `${r.tipo === 'Inativacao' ? 'Inativacao' : 'Contador'} de: ${r._registroPaiTitulo || '—'} (Chamado: ${r._registroPaiChamado || '—'})`
+        ? `${r.tipo} de: ${r._registroPaiTitulo || '—'} (Chamado: ${r._registroPaiChamado || '—'})`
         : r.titulo;
       const meta = isExt
-        ? `<span>Regra: ${r.regra || '—'}</span><span>Modulo: ${r.modulo || '—'}</span><span class="hist-badge ajuste">${r.tipo === 'Inativacao' ? 'Inativacao' : 'Contador'}</span><span>Criado por: ${r.geradoPor || '—'}</span>`
+        ? `<span>Regra: ${r.regra || '—'}</span><span>Modulo: ${r.modulo || '—'}</span><span class="hist-badge ajuste">${r.tipo}</span><span>Criado por: ${r.geradoPor || '—'}</span>`
         : `<span>Chamado: ${r.chamado}</span><span>Modulo: ${r.modulo}</span><span class="hist-badge ${r.tipo === 'Nova Regra' ? 'nova' : 'ajuste'}">${r.tipo}</span><span>Criado por: ${r.geradoPor || '—'}</span>`;
       return `
       <div class="lixeira-card">
